@@ -294,6 +294,8 @@ def test_intword_i18n(locale: str, number: int, expected_result: str) -> None:
     "locale, value, expected_result",
     [
         ("fr_FR", 1, "1 octet"),
+        ("fr_FR", 1.5, "1.5 octets"),
+        ("fr_FR", -1.5, "-1.5 octets"),
         ("fr_FR", 42, "42 octets"),
         ("fa_IR", 0, "0 بایت"),
         ("fa_IR", 1, "1 بایت"),
@@ -301,6 +303,8 @@ def test_intword_i18n(locale: str, number: int, expected_result: str) -> None:
         ("fa_IR", 42, "42 بایت"),
         ("fa_IR", -42, "-42 بایت"),
         ("si_LK", 1, "බයිට් 1"),
+        ("si_LK", 1.5, "බයිට් 1.5"),
+        ("si_LK", -1.5, "බයිට් -1.5"),
         ("si_LK", 42, "බයිට් 42"),
         ("bn_BD", 1, "1 বাইট"),
         ("bn_BD", 42, "42 বাইট"),
