@@ -95,7 +95,14 @@ def naturalsize(
         return _("%d Byte") % int(bytes_)
 
     if abs_bytes < base:
-        return f"{int(bytes_)}B" if gnu else _("%d Bytes") % int(bytes_)
+        if bytes_.is_integer():
+            return f"{int(bytes_)}B" if gnu else _("%d Bytes") % int(bytes_)
+        formatted_bytes = format % bytes_
+        return (
+            f"{formatted_bytes}B"
+            if gnu
+            else _("%d Bytes").replace("%d", "%s") % formatted_bytes
+        )
 
     from math import log
 

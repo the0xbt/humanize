@@ -74,10 +74,25 @@ import humanize
         ([3000, False, True, "%.3f"], "2.930K"),
         ([3000000000, False, True, "%.0f"], "3G"),
         ([10**26 * 30, True, False, "%.3f"], "2.423 RiB"),
-        ([1.123456789], "1 Bytes"),
+        ([0.5], "0.5 Bytes"),
+        ([1.5], "1.5 Bytes"),
+        ([1.9], "1.9 Bytes"),
+        (["1.5"], "1.5 Bytes"),
+        ([1000.5, True], "1000.5 Bytes"),
+        ([1.2345, False, False, "%.3f"], "1.234 Bytes"),
+        ([999.99], "1000.0 Bytes"),
+        ([1023.99, True], "1024.0 Bytes"),
+        ([1.123456789], "1.1 Bytes"),
         ([1.123456789 * 10**3], "1.1 kB"),
         ([1.123456789 * 10**6], "1.1 MB"),
-        ([1.123456789, False, True], "1B"),
+        ([0.5, False, True], "0.5B"),
+        ([1.5, False, True], "1.5B"),
+        ([1.9, False, True], "1.9B"),
+        (["1.5", False, True], "1.5B"),
+        ([1000.5, False, True], "1000.5B"),
+        ([1.2345, False, True, "%.3f"], "1.234B"),
+        ([1023.99, False, True], "1024.0B"),
+        ([1.123456789, False, True], "1.1B"),
         ([1.123456789 * 10**3, False, True], "1.1K"),
         ([1.123456789 * 10**6, False, True], "1.1M"),
         # Rounding must not leave the mantissa at the base while a larger suffix
@@ -101,3 +116,28 @@ def test_naturalsize(test_args: list[int] | list[int | bool], expected: str) -> 
         test_args[0] = f"-{test_args[0]}"
 
     assert humanize.naturalsize(*test_args) == "-" + expected
+
+
+@pytest.mark.parametrize(
+    "value, expected, expected_gnu",
+    [
+        (300, "300 Bytes", "300B"),
+        (300.0, "300 Bytes", "300B"),
+        ("300", "300 Bytes", "300B"),
+        (0, "0 Bytes", "0B"),
+        (0.0, "0 Bytes", "0B"),
+        ("0", "0 Bytes", "0B"),
+        (1, "1 Byte", "1B"),
+        (1.0, "1 Byte", "1B"),
+        ("1", "1 Byte", "1B"),
+        (-1, "-1 Byte", "-1B"),
+        (-1.0, "-1 Byte", "-1B"),
+        ("-1", "-1 Byte", "-1B"),
+    ],
+)
+@pytest.mark.parametrize("binary, gnu", [(False, False), (True, False), (False, True)])
+def test_naturalsize_integral_bytes(
+    value: float | str, expected: str, expected_gnu: str, binary: bool, gnu: bool
+) -> None:
+    result = humanize.naturalsize(value, binary=binary, gnu=gnu, format="%.3f")
+    assert result == (expected_gnu if gnu else expected)
